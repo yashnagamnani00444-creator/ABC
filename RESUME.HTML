@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jatin Vaishnav - Interactive Resume</title>
+    <style>
+        /* --- GLOBAL STYLES & VARIABLES --- */
+        :root {
+            --primary-dark: #0f172a;
+            --primary-blue: #1e3a8a;
+            --accent-blue: #2563eb;
+            --light-bg: #f8fafc;
+            --text-dark: #334155;
+            --text-light: #64748b;
+            --border-color: #cbd5e1;
+            --sidebar-width: 320px;
+            --navbar-height: 60px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* --- NAVIGATION BAR --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--navbar-height);
+            background-color: var(--primary-dark);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 2rem;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar a {
+            color: #ffffff;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .navbar a:hover {
+            color: var(--accent-blue);
+        }
+
+        /* --- MAIN LAYOUT STRUCTURE --- */
+        .page-container {
+            margin-top: var(--navbar-height);
+            display: flex;
+            min-height: calc(100vh - var(--navbar-height));
+        }
+
+        /* --- LEFT SIDEBAR --- */
+        .sidebar {
+            position: fixed;
+            top: var(--navbar-height);
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--navbar-height));
+            background-color: #ffffff;
+            border-right: 1px solid var(--border-color);
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .profile-img-placeholder {
+            width: 130px;
+            height: 130px;
+            background-color: var(--border-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            border: 3px solid var(--primary-blue);
+        }
+
+        .sidebar h1 {
+            color: var(--primary-dark);
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar h2 {
+            color: var(--accent-blue);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .contact-info {
+            width: 100%;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+            text-align: left;
+        }
+
+        .contact-item {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .contact-item label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-light);
+            font-weight: bold;
+            margin-bottom: 0.15rem;
+        }
+
+        .contact-item a, .contact-item span {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 500;
+            word-break: break-word;
+            font-size: 0.95rem;
+        }
+
+        .contact-item a:hover {
+            text-decoration: underline;
+        }
+
+        /* --- RIGHT MAIN CONTENT --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            padding: 3rem 4rem;
+            max-width: 900px;
+        }
+
+        section {
+            margin-bottom: 3.5rem;
+            scroll-margin-top: calc(var(--navbar-height) + 20px);
+        }
+
+        h3.section-title {
+            color: var(--primary-dark);
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-text {
+            color: var(--text-dark);
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        /* --- TIMELINE / CARDS DESIGN --- */
+        .experience-item, .education-item {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 6px;
+            border-left: 4px solid var(--accent-blue);
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .job-title, .degree {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .company, .institution {
+            font-size: 1rem;
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        .date-location {
+            text-align: right;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .bullet-list {
+            list-style-type: square;
+            margin-left: 1.25rem;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        .bullet-list li {
+            margin-bottom: 0.4rem;
+        }
+
+        /* --- INTERACTIVE SKILLS SECTION --- */
+        .filter-buttons {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            background-color: #ffffff;
+            color: var(--primary-blue);
+            border: 1px solid var(--primary-blue);
+            padding: 0.5rem 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary-blue);
+            color: #ffffff;
+        }
+
+        .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .skill-badge {
+            background-color: #e2e8f0;
+            color: var(--primary-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        /* --- INTERESTS --- */
+        .interests-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .interest-tag {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-dark);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* --- RESPONSIVE ADJUSTMENTS --- */
+        @media (max-width: 768px) {
+            .page-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                position: relative;
+                top: 0;
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 2rem;
+            }
+            .navbar {
+                justify-content: center;
+                padding: 0;
+            }
+            .navbar a {
+                margin: 0 0.75rem;
+                font-size: 0.85rem;
+            }
+            .item-header {
+                flex-direction: column;
+            }
+            .date-location {
+                text-align: left;
+                margin-top: 0.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="navbar">
+        <a href="#summary">Summary</a>
+        <a href="#experience">Experience</a>
+        <a href="#education">Education</a>
+        <a href="#skills">Skills</a>
+        <a href="#interests">Interests</a>
+    </nav>
+
+    <div class="page-container">
+        
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+            <div class="profile-img-placeholder">Photo Placeholder</div>
+            <h1>Jatin Vaishnav</h1>
+            <h2>Chartered Accountant</h2>
+            
+            <div class="contact-info">
+                <div class="contact-item">
+                    <label>Email</label>
+                    <a href="mailto:jatinvaishnav3@gmail.com">jatinvaishnav3@gmail.com</a>
+                </div>
+                <div class="contact-item">
+                    <label>Phone</label>
+                    <a href="tel:+917014504178">+91 70 1450 4178</a>
+                </div>
+                <div class="contact-item">
+                    <label>LinkedIn</label>
+                    <a href="https://linkedin.com" target="_blank">Profile</a>
+                </div>
+                <div class="contact-item">
+                    <label>Location</label>
+                    <span>Jodhpur (Raj.), India 342001</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT MAIN CONTENT -->
+        <main class="main-content">
+            
+            <!-- SUMMARY SECTION -->
+            <section id="summary">
+                <h3 class="section-title">Professional Summary</h3>
+                <p class="summary-text">
+                    Qualified Chartered Accountant with experience in Statutory Audit and Tax audits across diverse industries during articleship. Skilled in Excel and Reconciliations with proficiency in Ind AS. Possess strong analytical thinking, adaptability, and willingness to learn in dynamic business environments.
+                </p>
+            </section>
+
+            <!-- WORK EXPERIENCE SECTION -->
+            <section id="experience">
+                <h3 class="section-title">Work Experience</h3>
+                
+                <div class="experience-item">
+                    <div class="item-header">
+                        <div>
+                            <div class="job-title">Articled Assistant</div>
+                            <div class="company">Balia Choudhary & Company (CA Firm having 40+ years exp.)</div>
+                        </div>
+                        <div class="date-location">
+                            <div>Dec 2022 - May 2025</div>
+                            <div>Jodhpur, India</div>
+                        </div>
+                    </div>
+                    <ul class="bullet-list">
+                        <li>Executed 50+ Statutory Audit Engagements for corporate and non-corporate clients with turnover exceeding 100 Cr across export and handicraft industries.</li>
+                        <li>Performed a thorough desktop analysis of both current year and previous year financial statements.</li>
+                        <li>Identified specific account balances and transaction details (Trade Receivables, Trade Payables, Bank accounts and Litigations) requiring direct third-party verification.</li>
+                        <li>Performed account reconciliations (TDS/TCS vs Form 26AS, 26Q/27Q/27EQ), identifying discrepancies and ensuring compliance.</li>
+                        <li>Prepared and reviewed tax audit reports (Form 3CA, 3CB and 3CD) under Income Tax Act, 1961.</li>
+                    </ul>
+                </div>
+
+                <div class="experience-item">
+                    <div class="item-header">
+                        <div>
+                            <div class="job-title">Articled Assistant</div>
+                            <div class="company">Mertia Daga & Associates (Most renowned firm in Jodhpur)</div>
+                        </div>
+                        <div class="date-location">
+                            <div>Apr 2022 - Nov 2022</div>
+                            <div>Jodhpur, India</div>
+                        </div>
+                    </div>
+                    <ul class="bullet-list">
+                        <li>Assisted in preparation and finalization of financial statements including Balance Sheet, Profit & Loss Account, and Cash Flow Statement (Schedule III Compliance).</li>
+                        <li>Verified year-end adjustment entries relating to depreciation, provisions, accruals, and prepaid expenses under the process of Statutory Audit.</li>
+                        <li>Conducted GST reconciliation of GSTR-1 & GSRT-2A statements, and GSTR-3B returns.</li>
+                        <li>Prepared and filed 100+ Income Tax Returns of varied entities including companies, partnership firms, proprietorship concerns and individuals.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- EDUCATION SECTION -->
+            <section id="education">
+                <h3 class="section-title">Education</h3>
+                
+                <div class="education-item">
+                    <div class="item-header">
+                        <div>
+                            <div class="degree">CA Final</div>
+                            <div class="institution">ICAI (Institute of Chartered Accountants of India)</div>
+                        </div>
+                        <div class="date-location">
+                            <div>Score: 51.17%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="education-item">
+                    <div class="item-header">
+                        <div>
+                            <div class="degree">B.COM</div>
+                            <div class="institution">JNVU (Jai Narain Vyas University)</div>
+                        </div>
+                        <div class="date-location">
+                            <div>Score: 56.33%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="education-item">
+                    <div class="item-header">
+                        <div>
+                            <div class="degree">Senior Secondary</div>
+                            <div class="institution">Rajasthan Board</div>
+                        </div>
+                        <div class="date-location">
+                            <div>Score: 69%</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- INTERACTIVE SKILLS SECTION -->
+            <section id="skills">
+                <h3 class="section-title">Skills</h3>
+                
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterSkills('all')">All Skills</button>
+                    <button class="filter-btn" onclick="filterSkills('advanced')">Advanced Level</button>
+                    <button class="filter-btn" onclick="filterSkills('intermediate')">Intermediate Level</button>
+                </div>
+
+                <div class="skills-grid" id="skillsContainer">
+                    <!-- Advanced Skills -->
+                    <span class="skill-badge" data-level="advanced">MS Excel: Pivot Tables & XLOOKUP</span>
+                    <span class="skill-badge" data-level="advanced">Account Reconciliation</span>
+                    <span class="skill-badge" data-level="advanced">Financial Statement Analysis</span>
+                    <span class="skill-badge" data-level="advanced">Analytical Thinking</span>
+                    <span class="skill-badge" data-level="advanced">GST and Income Tax Compliance</span>
+                    
+                    <!-- Intermediate Skills -->
+                    <span class="skill-badge" data-level="intermediate">Accounting Software: Tally Prime & Busy</span>
+                    <span class="skill-badge" data-level="intermediate">Financial Reporting and Compliance</span>
+                    <span class="skill-badge" data-level="intermediate">Data Cleaning & Basic Financial Analysis</span>
+                    <span class="skill-badge" data-level="intermediate">Communication Skills</span>
+                    <span class="skill-badge" data-level="intermediate">Team Collaboration</span>
+                </div>
+            </section>
+
+            <!-- INTERESTS SECTION -->
+            <section id="interests">
+                <h3 class="section-title">Interests</h3>
+                <div class="interests-tags">
+                    <span class="interest-tag">Meditation and Mind Training</span>
+                    <span class="interest-tag">Fitness and Discipline</span>
+                    <span class="interest-tag">Music</span>
+                    <span class="interest-tag">Cricket</span>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT FOR INTERACTIVE SKILLS FILTER -->
+    <script>
+        function filterSkills(level) {
+            // Update active state of buttons
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Filter the skill badges
+            const badges = document.querySelectorAll('.skill-badge');
+            badges.forEach(badge => {
+                if (level === 'all') {
+                    badge.style.display = 'inline-block';
+                } else {
+                    if (badge.getAttribute('data-level') === level) {
+                        badge.style.display = 'inline-block';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
